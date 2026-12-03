@@ -1,0 +1,18 @@
+import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {join,dirname} from 'node:path';
+import {installSkin} from './src/media.mjs';
+import {mountFilm} from './src/film.mjs';
+import {mountWorkFilms} from './src/work-films.mjs';
+const root=dirname(fileURLToPath(import.meta.url));
+const ref=join(root,'assets');
+const [react,upstream,pet,adapter,lifecycle,nativeMedia]=await Promise.all(['vendor/react.js','vendor/upstream.js','vendor/baili-pets.json','src/adapter.js','src/lifecycle.js','src/native-media.js'].map(p=>readFile(join(root,p),'utf8')));
+const uri=async p=>'data:video/mp4;base64,'+(await readFile(p)).toString('base64');
+const assets={startup:'baili-local:intro',video:'baili-local:loop',entry:'baili-local:entry',wynneLoop:'baili-local:wynne-loop'};
+const old={residualAlpha:0.22};
+const config={backgroundStrength:old.residualAlpha??.22,panelOpacity:.24,nativeIntro:true,preferDataURI:true,nativePreset:'baili',reduceMotion:false};
+const source=`(()=>{if(location.protocol!=='app:'||location.hostname!=='localhost'||window.top!==window||!document.querySelector('#root'))return {installed:false,reason:'unsupported-host'};
+window.__claudeBaili?.dispose();window.__bailiDsh?.dispose();window.__bailiCodexSkin?.dispose();
+try{${nativeMedia}\ninstallNativeMedia();${react}\nconst bailiPetAssets=${pet};let dsh;function registerBailiDsh({factory}){dsh=factory(n=>{if(n==='react')return BailiDshReact.React;throw Error('Unknown visual module '+n)})}\n${upstream}\n${adapter}\n${lifecycle}\nconst r=(${installSkin.toString()})(window,null,${JSON.stringify(assets)},${JSON.stringify(config)},${mountFilm.toString()},${mountWorkFilms.toString()});if(!r.installed)throw Error(r.reason);const a=installClaudeAdapter(BailiDshReact,dsh);const api=completeClaudeInstall(window.__bailiCodexSkin,a);return {installed:true,status:api.status()};}catch(e){window.__bailiDsh?.dispose();window.__bailiCodexSkin?.dispose();throw e;}})()`;
+await mkdir(join(root,'dist'),{recursive:true});await writeFile(join(root,'dist/payload.js'),source);
+console.log('Built local payload: '+Math.round(source.length/1024/1024*10)/10+' MiB');
