@@ -60,7 +60,7 @@ macOS 13+；Apple Silicon 与 Intel 通用构建。本构建使用本地签名�
 ## 校验
 
 ```text
-SHA-256 5fc85303dde8f6727a6c763d227c72ff963753dfbb4ab4cc5c303637c1e5d6c0
+
 ```
 
 ## 作者与授权
