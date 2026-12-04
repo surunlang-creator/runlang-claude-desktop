@@ -1,5 +1,6 @@
 {
-  "version": "2.3.2",
-  "url": "https://github.com/surunlang-creator/runlang-claude-desktop/releases/download/v2.3.2/runlang-claude-desktop-2.3.2-macos-universal.zip",
-  "sha256": "ca03ba1b4a09eb71f403bccb4b4bcfbc0deb3e9df0b5937542908652ea3622aa"
+  "version": "2.3.20",
+  "appName": "ClaudeBootAnimation.app",
+  "url": "https://github.com/surunlang-creator/runlang-claude-desktop/releases/download/v2.3.20/Claude_Desktop-2.3.20.zip",
+  "sha256": "bcd06074e64c7d6d9f32f87b45e9b556eea555823423d81c80abc60c620cfc98"
 }
