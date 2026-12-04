@@ -4,6 +4,16 @@
 
 给 macOS Claude Desktop 添加开场动画、字幕与语音、动态壁纸、流光输入框、桌宠、推理档位滑条、素材库和本地音乐。它是非官方伴随程序，不替换或修改官方 `Claude.app`。
 
+## 效果预览
+
+### Claude Desktop 外观、流光输入框与桌宠
+
+![Claude Desktop 外观、流光输入框与桌宠](claude-desktop-demo.gif)
+
+### macOS 动态壁纸效果
+
+![macOS 动态壁纸效果](macos-wallpaper-demo.gif)
+
 ## 安装
 
 从 [v2.3.20 Release](https://github.com/surunlang-creator/runlang-claude-desktop/releases/tag/v2.3.20) 下载 `Claude_Desktop-2.3.20.zip`，解压后将 `ClaudeBootAnimation.app` 放入 `/Applications`。
