@@ -1,6 +1,6 @@
 {
   "name": "runlang-claude-desktop",
-  "version": "2.3.20",
+  "version": "2.3.23",
   "description": "runlang maintained unofficial Claude Desktop companion for macOS: startup animation, dynamic wallpaper, glowing composer and desktop pets.",
   "type": "module",
   "bin": {
@@ -22,24 +22,8 @@
   "engines": {
     "node": ">=22"
   },
-  "os": [
-    "darwin"
-  ],
-  "files": [
-    "bin/",
-    "release.json",
-    "README.md",
-    "LICENSE",
-    "NOTICE.md"
-  ],
-  "keywords": [
-    "claude",
-    "macos",
-    "runlang",
-    "desktop",
-    "animation"
-  ],
-  "publishConfig": {
-    "access": "public"
-  }
+  "os": ["darwin"],
+  "files": ["bin/", "release.json", "README.md", "LICENSE", "NOTICE.md"],
+  "keywords": ["claude", "macos", "runlang", "desktop", "animation"],
+  "publishConfig": {"access": "public"}
 }
