@@ -6,61 +6,43 @@
 
 ## 效果预览
 
-### Claude Desktop 外观、流光输入框与桌宠
-
 ![Claude Desktop 外观、流光输入框与桌宠](claude-desktop-demo.gif)
-
-### macOS 动态壁纸效果
 
 ![macOS 动态壁纸效果](macos-wallpaper-demo.gif)
 
 ## 安装
 
-从 [v2.3.23 Release](https://github.com/surunlang-creator/runlang-claude-desktop/releases/tag/v2.3.23) 下载 `Claude_Desktop-2.3.23.zip`，解压后将 `ClaudeBootAnimation.app` 放入 `/Applications`。
-
-也可以使用内置完整应用的 npm 包：
+从 [v2.3.24 Release](https://github.com/surunlang-creator/runlang-claude-desktop/releases/tag/v2.3.24) 下载 `Claude_Desktop-2.3.24.zip`，解压后将 `ClaudeBootAnimation.app` 放入 `/Applications`。
 
 ```sh
-npx runlang-claude-desktop@2.3.23 install
-npx runlang-claude-desktop@2.3.23 open
+npx runlang-claude-desktop@2.3.24 install
+npx runlang-claude-desktop@2.3.24 open
 ```
 
 替换旧版：
 
 ```sh
-npx runlang-claude-desktop@2.3.23 install --replace
+npx runlang-claude-desktop@2.3.24 install --replace
 ```
 
 安装到系统应用程序目录：
 
 ```sh
-npx runlang-claude-desktop@2.3.23 install --dir /Applications --replace
+npx runlang-claude-desktop@2.3.24 install --dir /Applications --replace
 ```
 
 macOS 13+；Apple Silicon 与 Intel 通用构建。本构建使用本地签名，尚未进行 Apple Developer ID 公证。每次签名发生变化时，macOS 可能要求重新授予辅助功能权限。
 
-## 使用
+## 2.3.24 UI Hotfix
 
-1. 打开官方 Claude Desktop 和本伴随应用。
-2. 根据应用引导完成 Claude Developer Mode 和 macOS 辅助功能授权。
-3. 页面右上角的「桌面外观」可进入 Claude桌面设置、素材库和流光／桌宠设置。
-
-快捷键：
-
-- `Ctrl + Alt + B`：Claude桌面设置
-- `Ctrl + Alt + G`：流光／桌宠设置
-- `Esc`：跳过开场动画
-
-## 2.3.23
-
-- 更新自动加载与调试接口接入流程。
+- 基于 UI Hotfix 3 构建，修复界面显示问题。
 - 保留 Claude 与 Code 页的动态壁纸、流光输入框、桌宠、推理档位滑条和透明度设置。
 - Intel 与 Apple Silicon 通用构建。
 
 ## 校验
 
 ```text
-
+SHA-256 d9d4c347a6bbb1f2f9bd6b83f5ecf49d497a3dc4039b8d18d3cbc3f063d3add6
 ```
 
 ## 作者与授权
