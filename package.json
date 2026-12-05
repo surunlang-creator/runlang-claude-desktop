@@ -1,27 +1,15 @@
 {
   "name": "runlang-claude-desktop",
-  "version": "2.3.23",
+  "version": "2.3.24",
   "description": "runlang maintained unofficial Claude Desktop companion for macOS: startup animation, dynamic wallpaper, glowing composer and desktop pets.",
   "type": "module",
-  "bin": {
-    "runlang-claude-desktop": "bin/runlang-claude-desktop.mjs"
-  },
-  "author": {
-    "name": "runlang",
-    "url": "https://github.com/surunlang-creator"
-  },
+  "bin": {"runlang-claude-desktop": "bin/runlang-claude-desktop.mjs"},
+  "author": {"name": "runlang", "url": "https://github.com/surunlang-creator"},
   "license": "GPL-3.0-only",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/surunlang-creator/runlang-claude-desktop.git"
-  },
+  "repository": {"type": "git", "url": "git+https://github.com/surunlang-creator/runlang-claude-desktop.git"},
   "homepage": "https://github.com/surunlang-creator/runlang-claude-desktop#readme",
-  "bugs": {
-    "url": "https://github.com/surunlang-creator/runlang-claude-desktop/issues"
-  },
-  "engines": {
-    "node": ">=22"
-  },
+  "bugs": {"url": "https://github.com/surunlang-creator/runlang-claude-desktop/issues"},
+  "engines": {"node": ">=22"},
   "os": ["darwin"],
   "files": ["bin/", "release.json", "README.md", "LICENSE", "NOTICE.md"],
   "keywords": ["claude", "macos", "runlang", "desktop", "animation"],
