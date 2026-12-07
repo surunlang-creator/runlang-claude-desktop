@@ -1,9 +1,9 @@
 {
   "name": "runlang-claude-desktop",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "runlang maintained unofficial Claude Desktop companion for macOS and Windows: startup animation, dynamic wallpaper, glowing composer and desktop pets.",
   "type": "module",
-  "bin": {"runlang-claude-desktop": "bin/runlang-claude-desktop.mjs"},
+  "bin": "bin/runlang-claude-desktop.mjs",
   "author": {"name": "runlang", "url": "https://github.com/surunlang-creator"},
   "license": "GPL-3.0-only",
   "repository": {"type": "git", "url": "git+https://github.com/surunlang-creator/runlang-claude-desktop.git"},

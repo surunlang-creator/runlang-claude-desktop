@@ -33,20 +33,20 @@ Windows 版采用独立启动器配合官方 Claude Desktop，包含：
 也可以通过 npm 安装和启动：
 
 ```powershell
-npx runlang-claude-desktop@2.4.0 install
-npx runlang-claude-desktop@2.4.0 open
+npx runlang-claude-desktop@2.4.1 install
+npx runlang-claude-desktop@2.4.1 open
 ```
 
 更新已有安装：
 
 ```powershell
-npx runlang-claude-desktop@2.4.0 install --replace
+npx runlang-claude-desktop@2.4.1 install --replace
 ```
 
 打开独立设置：
 
 ```powershell
-npx runlang-claude-desktop@2.4.0 settings
+npx runlang-claude-desktop@2.4.1 settings
 ```
 
 默认安装目录为 `%LOCALAPPDATA%\Programs\runlang-claude-desktop`。可用 `--dir` 指定其他目录。
@@ -65,8 +65,8 @@ npx runlang-claude-desktop@2.4.0 settings
 从 [v2.3.24 Release](https://github.com/surunlang-creator/runlang-claude-desktop/releases/tag/v2.3.24) 下载 `Claude_Desktop-2.3.24.zip`，解压后将 `ClaudeBootAnimation.app` 放入 `/Applications`。
 
 ```sh
-npx runlang-claude-desktop@2.4.0 install
-npx runlang-claude-desktop@2.4.0 open
+npx runlang-claude-desktop@2.4.1 install
+npx runlang-claude-desktop@2.4.1 open
 ```
 
 npm 2.4.0 在 macOS 上继续安装经过校验的 2.3.24 通用构建。支持 macOS 13+、Apple Silicon 与 Intel。本构建使用本地签名，尚未进行 Apple Developer ID 公证。
@@ -76,7 +76,7 @@ npm 2.4.0 在 macOS 上继续安装经过校验的 2.3.24 通用构建。支持 
 查看安装状态：
 
 ```sh
-npx runlang-claude-desktop@2.4.0 doctor
+npx runlang-claude-desktop@2.4.1 doctor
 ```
 
 卸载时先退出托盘中的启动器，再删除安装目录。用户设置保存在系统应用数据目录中，删除程序不会自动删除个人配置或导入素材。
