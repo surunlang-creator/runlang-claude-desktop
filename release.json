@@ -1,6 +1,21 @@
 {
-  "version": "2.3.24",
-  "appName": "ClaudeBootAnimation.app",
-  "url": "https://github.com/surunlang-creator/runlang-claude-desktop/releases/download/v2.3.24/Claude_Desktop-2.3.24.zip",
-  "sha256": "d9d4c347a6bbb1f2f9bd6b83f5ecf49d497a3dc4039b8d18d3cbc3f063d3add6"
+  "version": "2.4.0",
+  "platforms": {
+    "darwin": {
+      "version": "2.3.24",
+      "appName": "ClaudeBootAnimation.app",
+      "url": "https://github.com/surunlang-creator/runlang-claude-desktop/releases/download/v2.3.24/Claude_Desktop-2.3.24.zip",
+      "sha256": "d9d4c347a6bbb1f2f9bd6b83f5ecf49d497a3dc4039b8d18d3cbc3f063d3add6"
+    },
+    "win32": {
+      "version": "2.4.0",
+      "appName": "Claude 白璃 Windows 素材库版",
+      "archiveRoot": "Claude 白璃 Windows 素材库版 x64/Claude 白璃 Windows 素材库版",
+      "executable": "Claude 启动器.exe",
+      "settingsExecutable": "Claude 插件设置.exe",
+      "url": "https://github.com/surunlang-creator/runlang-claude-desktop/releases/download/v2.4.0/Claude_Baili_Windows-2.4.0-x64.zip",
+      "sha256": "b1464ad3bea1e45c6558c7d1f9fb65ef3fc0a4ca374e9df9c116b087ed50e114"
+    }
+  }
 }
+
