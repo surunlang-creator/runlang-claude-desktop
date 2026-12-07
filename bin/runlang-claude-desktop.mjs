@@ -1,20 +1,135 @@
 #!/usr/bin/env node
-import{readFile,mkdir,mkdtemp,rm,rename,lstat,access}from'node:fs/promises';import{createWriteStream,createReadStream}from'node:fs';import{pipeline}from'node:stream/promises';import{Readable,Transform}from'node:stream';import{createHash}from'node:crypto';import{execFileSync}from'node:child_process';import{homedir}from'node:os';import{resolve,dirname,join}from'node:path';import{fileURLToPath}from'node:url';
-const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),args=process.argv.slice(2),cmd=args[0]||'help',manifest=JSON.parse(await readFile(join(root,'release.json'),'utf8')),appName=manifest.appName||'ClaudeBootAnimation.app';
-const index=args.indexOf('--dir');if(index>=0&&(!args[index+1]||args[index+1].startsWith('--')))throw Error('--dir requires a path');const folder=resolve(index>=0?args[index+1]||'':join(homedir(),'Applications')),target=join(folder,appName);
-const exists=async p=>{try{await access(p);return true}catch{return false}};
-if(cmd==='help'||cmd==='--help'){console.log('runlang-claude-desktop · runlang\nCommands: install [--dir PATH] [--replace], open [--dir PATH], doctor\nNo automatic install or background service is created.');process.exit(0)}
-if(process.platform!=='darwin')throw Error('This companion requires macOS 13 or newer.');
-if(cmd==='doctor'){console.log(JSON.stringify({platform:process.platform,architecture:process.arch,node:process.version,officialClaude:await exists('/Applications/Claude.app'),installed:await exists(target)},null,2));process.exit(0)}
-if(cmd==='open'){if(!await exists(target))throw Error('Run install first.');execFileSync('/usr/bin/open',[target]);process.exit(0)}
-if(cmd!=='install')throw Error('Unknown command; use --help.');
-if((!manifest.bundled&&!/^https:\/\/github\.com\/surunlang-creator\/runlang-claude-desktop\/releases\/download\//.test(manifest.url))||!/^[0-9a-f]{64}$/.test(manifest.sha256))throw Error('Invalid release manifest');
-if(await exists(target)){if((await lstat(target)).isSymbolicLink())throw Error('Refusing a symlink destination.');if(!args.includes('--replace'))throw Error('Target exists. Quit the companion, then use --replace to make a backup and replace it.');}
-const running=execFileSync('/bin/ps',['-axo','comm='],{encoding:'utf8'}).split('\n').map(s=>s.trim());if(running.includes(join(target,'Contents/MacOS/ClaudeBootAnimation')))throw Error('Quit the companion before replacing it.');await mkdir(folder,{recursive:true});const staging=await mkdtemp(join(folder,'.runlang-install-'));const zip=join(staging,'release.zip');
-try{const hash=createHash('sha256');let size=0;const verify=new Transform({transform(chunk,enc,callback){size+=chunk.length;if(size>200*1024*1024)return callback(Error('Release exceeds expected size limit'));hash.update(chunk);callback(null,chunk)}});
-if(manifest.bundled){if(!/^artifacts\/[a-z0-9.-]+\.zip$/.test(manifest.bundled))throw Error('Invalid bundled artifact');console.log('Installing bundled application '+manifest.version+'…');await pipeline(createReadStream(join(root,manifest.bundled)),verify,createWriteStream(zip,{flags:'wx',mode:0o600}));}
-else{console.log('Downloading '+manifest.version+' from GitHub Releases…');const response=await fetch(manifest.url,{signal:AbortSignal.timeout(180000)});if(!response.ok||!response.body)throw Error('Download failed: HTTP '+response.status);await pipeline(Readable.fromWeb(response.body),verify,createWriteStream(zip,{flags:'wx',mode:0o600}));}
-if(hash.digest('hex')!==manifest.sha256)throw Error('SHA-256 mismatch; application was not installed.');
-const paths=execFileSync('/usr/bin/unzip',['-Z1',zip],{encoding:'utf8'}).trim().split('\n');if(paths.some(p=>!p.startsWith(appName+'/')||p.split('/').includes('..')))throw Error('Unexpected archive contents');execFileSync('/usr/bin/ditto',['-x','-k',zip,staging]);const extracted=join(staging,appName);execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',extracted]);
-if(await exists(target)){const backup=join(homedir(),'Library/Application Support/runlang-claude-desktop/backups');await mkdir(backup,{recursive:true});const backupFile=join(backup,'app-'+new Date().toISOString().replaceAll(':','-')+'.zip');execFileSync('/usr/bin/ditto',['-c','-k','--keepParent',target,backupFile]);const old=join(staging,'previous.app');await rename(target,old);try{await rename(extracted,target)}catch(e){await rename(old,target);throw e}console.log('Previous application backed up to '+backupFile);}else await rename(extracted,target);
-console.log('Installed: '+target+'\nOpen it with: npx runlang-claude-desktop open\nNo security settings were changed.');}finally{await rm(staging,{recursive:true,force:true})}
+import { access, lstat, mkdir, mkdtemp, readFile, rename, rm } from 'node:fs/promises';
+import { createWriteStream } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { execFile, execFileSync, spawn } from 'node:child_process';
+import { homedir, tmpdir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pipeline } from 'node:stream/promises';
+import { Readable, Transform } from 'node:stream';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const command = args[0] || 'help';
+const manifest = JSON.parse(await readFile(join(root, 'release.json'), 'utf8'));
+const release = manifest.platforms?.[process.platform];
+const option = name => {
+  const index = args.indexOf(name);
+  if (index < 0) return null;
+  if (!args[index + 1] || args[index + 1].startsWith('--')) throw Error(`${name} requires a path`);
+  return args[index + 1];
+};
+const exists = async path => { try { await access(path); return true; } catch { return false; } };
+const defaultFolder = process.platform === 'win32'
+  ? join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'Programs', 'runlang-claude-desktop')
+  : join(homedir(), 'Applications');
+const folder = resolve(option('--dir') || defaultFolder);
+const target = release ? join(folder, release.appName) : folder;
+
+if (command === 'help' || command === '--help' || command === '-h') {
+  console.log(`runlang-claude-desktop ${manifest.version} · runlang
+
+Commands:
+  install [--dir PATH] [--replace]  Download, verify and install this companion
+  open [--dir PATH]                 Open the installed companion
+  settings [--dir PATH]             Open Windows companion settings
+  doctor [--dir PATH]               Show platform and installation diagnostics
+
+No security settings are changed automatically.`);
+  process.exit(0);
+}
+
+if (!release) throw Error('Supported platforms are macOS and Windows.');
+
+const executable = process.platform === 'win32'
+  ? join(target, command === 'settings' ? release.settingsExecutable : release.executable)
+  : target;
+
+if (command === 'doctor') {
+  const officialClaude = process.platform === 'darwin'
+    ? await exists('/Applications/Claude.app')
+    : Boolean(process.env.LOCALAPPDATA) && await exists(join(process.env.LOCALAPPDATA, 'AnthropicClaude'));
+  console.log(JSON.stringify({
+    packageVersion: manifest.version,
+    artifactVersion: release.version,
+    platform: process.platform,
+    architecture: process.arch,
+    node: process.version,
+    officialClaude,
+    installed: await exists(target),
+    target
+  }, null, 2));
+  process.exit(0);
+}
+
+if (command === 'open' || command === 'settings') {
+  if (!await exists(executable)) throw Error('Run install first.');
+  if (process.platform === 'darwin') execFileSync('/usr/bin/open', [target]);
+  else spawn(executable, [], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  process.exit(0);
+}
+
+if (command !== 'install') throw Error('Unknown command. Use --help.');
+if (!/^https:\/\/github\.com\/surunlang-creator\/runlang-claude-desktop\/releases\/download\//.test(release.url)) throw Error('Invalid release URL.');
+if (!/^[0-9a-f]{64}$/.test(release.sha256)) throw Error('Invalid release checksum.');
+if (await exists(target)) {
+  if ((await lstat(target)).isSymbolicLink()) throw Error('Refusing a symlink destination.');
+  if (!args.includes('--replace')) throw Error('Target exists. Quit the companion, then use --replace.');
+}
+
+await mkdir(folder, { recursive: true });
+const staging = await mkdtemp(join(tmpdir(), 'runlang-claude-desktop-'));
+const archive = join(staging, basename(new URL(release.url).pathname));
+
+try {
+  console.log(`Downloading ${release.version} from GitHub Releases…`);
+  const response = await fetch(release.url, { signal: AbortSignal.timeout(300000) });
+  if (!response.ok || !response.body) throw Error(`Download failed: HTTP ${response.status}`);
+  const hash = createHash('sha256');
+  let size = 0;
+  const verify = new Transform({
+    transform(chunk, encoding, callback) {
+      size += chunk.length;
+      if (size > 250 * 1024 * 1024) return callback(Error('Release exceeds expected size limit.'));
+      hash.update(chunk);
+      callback(null, chunk);
+    }
+  });
+  await pipeline(Readable.fromWeb(response.body), verify, createWriteStream(archive, { flags: 'wx', mode: 0o600 }));
+  if (hash.digest('hex') !== release.sha256) throw Error('SHA-256 mismatch. The companion was not installed.');
+
+  let extracted;
+  if (process.platform === 'darwin') {
+    const paths = execFileSync('/usr/bin/unzip', ['-Z1', archive], { encoding: 'utf8' }).trim().split('\n');
+    if (paths.some(path => !path.startsWith(`${release.appName}/`) || path.split('/').includes('..'))) throw Error('Unexpected archive contents.');
+    execFileSync('/usr/bin/ditto', ['-x', '-k', archive, staging]);
+    extracted = join(staging, release.appName);
+    execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', extracted]);
+  } else {
+    const { stdout } = await execFileAsync('tar.exe', ['-tf', archive], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+    const prefix = `${release.archiveRoot}/`;
+    const paths = stdout.trim().split(/\r?\n/);
+    if (!paths.length || paths.some(path => !path.startsWith(prefix) || path.split('/').includes('..'))) throw Error('Unexpected archive contents.');
+    const unpacked = join(staging, 'unpacked');
+    await mkdir(unpacked);
+    await execFileAsync('tar.exe', ['-xf', archive, '-C', unpacked]);
+    extracted = join(unpacked, ...release.archiveRoot.split('/'));
+    if (!await exists(join(extracted, release.executable))) throw Error('Windows launcher is missing from the archive.');
+  }
+
+  if (await exists(target)) {
+    const backup = `${target}.backup-${new Date().toISOString().replaceAll(':', '-')}`;
+    await rename(target, backup);
+    try { await rename(extracted, target); } catch (error) { await rename(backup, target); throw error; }
+    console.log(`Previous installation backed up to ${backup}`);
+  } else {
+    await rename(extracted, target);
+  }
+  console.log(`Installed: ${target}\nOpen it with: npx runlang-claude-desktop open`);
+} finally {
+  await rm(staging, { recursive: true, force: true });
+}
+
