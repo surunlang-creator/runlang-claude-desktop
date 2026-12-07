@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 import { access, lstat, mkdir, mkdtemp, readFile, rename, rm } from 'node:fs/promises';
-import { createWriteStream } from 'node:fs';
+import { createReadStream, createWriteStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { get as httpsGet } from 'node:https';
 import { homedir, tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
@@ -150,16 +150,33 @@ const downloadFrom = url => new Promise((resolveDownload, rejectDownload) => {
 
 try {
   let downloadedHash;
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    try {
-      console.log(`${attempt === 1 ? 'Downloading' : 'Retrying download of'} ${release.version} from GitHub Releases…`);
-      downloadedHash = await downloadFrom(new URL(release.url));
-      if (downloadedHash !== release.sha256) throw Error('SHA-256 mismatch.');
-      break;
-    } catch (error) {
-      if (attempt === 3) throw error;
-      console.warn(`Download attempt ${attempt} failed: ${error.message}. Retrying…`);
-      await new Promise(resolveDelay => setTimeout(resolveDelay, 1500));
+  const bundledArchive = release.bundled ? resolve(root, release.bundled) : null;
+  if (bundledArchive && bundledArchive.startsWith(`${root}${sep}`) && await exists(bundledArchive)) {
+    console.log(`Using bundled Windows ${release.version} archive…`);
+    const hash = createHash('sha256');
+    let size = 0;
+    const verify = new Transform({
+      transform(chunk, encoding, callback) {
+        size += chunk.length;
+        if (size > 250 * 1024 * 1024) return callback(Error('Release exceeds expected size limit.'));
+        hash.update(chunk);
+        callback(null, chunk);
+      }
+    });
+    await pipeline(createReadStream(bundledArchive), verify, createWriteStream(archive, { flags: 'w', mode: 0o600 }));
+    downloadedHash = hash.digest('hex');
+  } else {
+    for (let attempt = 1; attempt <= 6; attempt += 1) {
+      try {
+        console.log(`${attempt === 1 ? 'Downloading' : 'Retrying download of'} ${release.version} from GitHub Releases…`);
+        downloadedHash = await downloadFrom(new URL(release.url));
+        if (downloadedHash !== release.sha256) throw Error('SHA-256 mismatch.');
+        break;
+      } catch (error) {
+        if (attempt === 6) throw error;
+        console.warn(`Download attempt ${attempt} failed: ${error.message}. Retrying…`);
+        await new Promise(resolveDelay => setTimeout(resolveDelay, attempt * 1500));
+      }
     }
   }
   if (downloadedHash !== release.sha256) throw Error('SHA-256 mismatch. The companion was not installed.');

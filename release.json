@@ -1,5 +1,5 @@
 {
-  "version": "2.4.3",
+  "version": "2.4.4",
   "platforms": {
     "darwin": {
       "version": "2.3.24",
@@ -13,6 +13,7 @@
       "archiveRoot": "Claude 白璃 Windows 素材库版 x64/Claude 白璃 Windows 素材库版",
       "executable": "Claude 启动器.exe",
       "settingsExecutable": "Claude 插件设置.exe",
+      "bundled": "bundle/Claude_Baili_Windows-2.4.0-x64.zip",
       "url": "https://github.com/surunlang-creator/runlang-claude-desktop/releases/download/v2.4.0/Claude_Baili_Windows-2.4.0-x64.zip",
       "sha256": "b1464ad3bea1e45c6558c7d1f9fb65ef3fc0a4ca374e9df9c116b087ed50e114"
     }

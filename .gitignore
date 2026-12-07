@@ -3,6 +3,7 @@ runtime/node_modules/
 runtime/dist/
 dist/
 artifacts/
+bundle/*.zip
 .cache/
 *.tgz
 .DS_Store
