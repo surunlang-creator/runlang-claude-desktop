@@ -1,17 +1,45 @@
 {
   "name": "runlang-claude-desktop",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "runlang maintained unofficial Claude Desktop companion for macOS and Windows: startup animation, dynamic wallpaper, glowing composer and desktop pets.",
   "type": "module",
-  "bin": "bin/runlang-claude-desktop.mjs",
-  "author": {"name": "runlang", "url": "https://github.com/surunlang-creator"},
+  "bin": {
+    "runlang-claude-desktop": "bin/runlang-claude-desktop.mjs"
+  },
+  "author": "runlang (https://github.com/surunlang-creator)",
   "license": "GPL-3.0-only",
-  "repository": {"type": "git", "url": "git+https://github.com/surunlang-creator/runlang-claude-desktop.git"},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/surunlang-creator/runlang-claude-desktop.git"
+  },
   "homepage": "https://github.com/surunlang-creator/runlang-claude-desktop#readme",
-  "bugs": {"url": "https://github.com/surunlang-creator/runlang-claude-desktop/issues"},
-  "engines": {"node": ">=22"},
-  "files": ["bin/", "release.json", "README.md", "LICENSE", "NOTICE.md"],
-  "keywords": ["claude", "macos", "windows", "runlang", "desktop", "animation", "wallpaper"],
-  "publishConfig": {"access": "public"}
+  "bugs": {
+    "url": "https://github.com/surunlang-creator/runlang-claude-desktop/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin/",
+    "release.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md"
+  ],
+  "keywords": [
+    "claude",
+    "macos",
+    "windows",
+    "runlang",
+    "desktop",
+    "animation",
+    "wallpaper"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
 }
-
