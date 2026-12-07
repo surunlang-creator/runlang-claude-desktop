@@ -6,7 +6,7 @@
   "bin": {
     "runlang-claude-desktop": "bin/runlang-claude-desktop.mjs"
   },
-  "author": "runlang (https://github.com/surunlang-creator)",
+  "author": {"name": "runlang", "url": "https://github.com/surunlang-creator"},
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
@@ -37,9 +37,5 @@
   ],
   "publishConfig": {
     "access": "public"
-  },
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
   }
 }
