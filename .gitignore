@@ -2,8 +2,10 @@ node_modules/
 runtime/node_modules/
 runtime/dist/
 dist/
+artifacts/
 .cache/
 *.tgz
 .DS_Store
 .npmrc
 .env*
+
