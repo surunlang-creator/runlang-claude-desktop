@@ -7,10 +7,8 @@
 这是非官方伴随程序，不替换或分发官方 Claude 客户端，不包含账号或凭据，与 Anthropic 没有官方隶属关系。
 
 ## 效果预览
-
+![macOS 动态壁纸效果](scripts/Claude素材.GIF)
 ![Claude Desktop 外观、流光输入框与桌宠](claude-desktop-demo.gif)
-
-![macOS 动态壁纸效果](macos-wallpaper-demo.gif)
 
 ## Windows 版 2.4.0
 
