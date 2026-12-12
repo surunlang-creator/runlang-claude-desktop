@@ -31,20 +31,20 @@ Windows 版采用独立启动器配合官方 Claude Desktop，包含：
 也可以通过 npm 安装和启动：
 
 ```powershell
-npx runlang-claude-desktop@2.4.4 install
-npx runlang-claude-desktop@2.4.4 open
+npx runlang-claude-desktop@2.4.6 install
+npx runlang-claude-desktop@2.4.6 open
 ```
 
 更新已有安装：
 
 ```powershell
-npx runlang-claude-desktop@2.4.4 install --replace
+npx runlang-claude-desktop@2.4.6 install --replace
 ```
 
 打开独立设置：
 
 ```powershell
-npx runlang-claude-desktop@2.4.4 settings
+npx runlang-claude-desktop@2.4.6 settings
 ```
 
 默认安装目录为 `%LOCALAPPDATA%\Programs\runlang-claude-desktop`。可用 `--dir` 指定其他目录。
